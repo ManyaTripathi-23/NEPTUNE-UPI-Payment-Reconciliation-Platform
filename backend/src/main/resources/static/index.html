@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>NEPTUNE</title>
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 700px;
+            margin: 30px auto;
+            background: #f4f6fb;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        button {
+            padding: 10px 16px;
+            background: #6558e8;
+            color: white;
+            border: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>NEPTUNE: UPI Reconciliation</h1>
+    <p>Bank CSV <input type="file" id="bank" accept=".csv"></p>
+    <p>Merchant CSV <input type="file" id="merchant" accept=".csv"></p>
+    <button onclick="compare()">Compare</button>
+    <p id="message"></p>
+    <table id="result"></table>
+
+    <script>
+        async function compare() {
+            const table = document.getElementById("result");
+            const message = document.getElementById("message");
+            const data = new FormData();
+            data.append("bank", document.getElementById("bank").files[0]);
+            data.append("merchant", document.getElementById("merchant").files[0]);
+            table.innerHTML = "";
+            message.textContent = "";
+            try {
+                const res = await fetch("/reconcile",
+                    { method: "POST", body: data });
+                if (!res.ok) throw new Error();
+                const rows = await res.json();
+                table.innerHTML = "<tr><th>UTR</th><th>Bank</th><th>Merchant</th><th>Status</th></tr>";
+                rows.forEach(r => {
+                    const tr = table.insertRow();
+                    [r.utr, r.bankAmount ?? "-", r.merchantAmount ?? "-", r.status]
+                        .forEach(v => tr.insertCell().textContent = v);
+                });
+            } catch (e) {
+                message.textContent = "Failed. Check the server is running and both files are chosen.";
+            }
+        }
+    </script>
+</body>
+
+</html>
