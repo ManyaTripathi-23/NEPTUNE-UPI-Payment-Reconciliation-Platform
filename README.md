@@ -19,4 +19,4 @@ curl.exe -F "bank=@bank.csv" -F "merchant=@merchant.csv" http://localhost:8080/r
 An AI assistant (Claude) wrote the reconciliation code and guided the setup.
 
 ## Team
-Manya Tripathi, Md. Aquil Imam, Muskan Kumari, Misha Patle![alt text]
+Manya Tripathi, Md. Aquil Imam, Muskan Kumari, Misha Patle
