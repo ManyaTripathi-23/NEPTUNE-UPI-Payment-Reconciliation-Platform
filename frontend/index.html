@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SettleWise - Smart UPI Manager</title>
+    <style>
+        :root {
+            --bg: #f4f6fb;
+            --card: #fff;
+            --text: #182238;
+            --muted: #78849a;
+            --primary: #6558e8;
+            --border: #e5e9f2;
+            --green: #11966c;
+            --red: #dc5260;
+        }
+
+        body.dark {
+            --bg: #111827;
+            --card: #1d293b;
+            --text: #f4f6fc;
+            --muted: #aab5c6;
+            --border: #344155;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, sans-serif
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 235px;
+            height: 100vh;
+            background: var(--card);
+            padding: 25px 16px;
+            border-right: 1px solid var(--border)
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 8px
+        }
+
+        .logo span {
+            color: var(--text)
+        }
+
+        .nav {
+            margin-top: 40px
+        }
+
+        .nav button {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 6px;
+            border: 0;
+            border-radius: 9px;
+            text-align: left;
+            background: transparent;
+            color: var(--muted)
+        }
+
+        .nav button:hover,
+        .nav button.active {
+            background: #eeeaff;
+            color: var(--primary)
+        }
+
+        .main {
+            margin-left: 235px;
+            padding: 28px;
+            max-width: 1600px
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px
+        }
+
+        h1 {
+            margin: 0 0 7px;
+            font-size: 27px
+        }
+
+        .sub {
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        .actions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap
+        }
+
+        .btn {
+            padding: 11px 16px;
+            border: 0;
+            border-radius: 9px;
+            background: var(--primary);
+            color: white;
+            font-weight: 600
+        }
+
+        .btn.secondary {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border)
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 19px;
+            margin-bottom: 18px
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        .stat-value {
+            font-size: 27px;
+            font-weight: 800;
+            margin: 12px 0
+        }
+
+        .green {
+            color: var(--green)
+        }
+
+        .red {
+            color: var(--red)
+        }
+
+        .yellow {
+            color: #d89520
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1.2fr .8fr;
+            gap: 17px
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 13px
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 6px
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--text)
+        }
+
+        .full {
+            grid-column: 1/-1
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px
+        }
+
+        th {
+            color: var(--muted)
+        }
+
+        .table-wrap {
+            overflow-x: auto
+        }
+
+        .status {
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px
+        }
+
+        .Success {
+            background: #e0f6eb;
+            color: #128054
+        }
+
+        .Pending,
+        .Unknown {
+            background: #fff3d9;
+            color: #986a13
+        }
+
+        .Failed {
+            background: #ffe9eb;
+            color: #c0394a
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px
+        }
+
+        .toolbar input {
+            max-width: 260px
+        }
+
+        .notice {
+            padding: 13px;
+            background: #fff5df;
+            color: #88611d;
+            border-radius: 9px;
+            font-size: 12px;
+            line-height: 1.6
+        }
+
+        body.dark .notice {
+            background: #3d321d;
+            color: #f4d58b
+        }
+
+        .modal-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #0008;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            z-index: 10
+        }
+
+        .modal-bg.show {
+            display: flex
+        }
+
+        .modal {
+            background: var(--card);
+            padding: 23px;
+            border-radius: 15px;
+            width: min(570px, 100%);
+            max-height: 90vh;
+            overflow: auto
+        }
+
+        .toast {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #182238;
+            color: white;
+            padding: 13px;
+            border-radius: 9px
+        }
+
+        @media(max-width:950px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(max-width:650px) {
+            .sidebar {
+                width: 62px;
+                padding: 15px 5px
+            }
+
+            .logo {
+                font-size: 0
+            }
+
+            .logo:first-letter {
+                font-size: 22px
+            }
+
+            .nav button {
+                font-size: 0;
+                text-align: center;
+                padding: 14px 2px
+            }
+
+            .nav button:first-letter {
+                font-size: 18px
+            }
+
+            .main {
+                margin-left: 62px;
+                padding: 17px 12px
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr
+            }
+
+            .full {
+                grid-column: auto
+            }
+
+            .stats {
+                gap: 8px
+            }
+
+            .stat-value {
+                font-size: 21px
+            }
+        }
+
+        @media print {
+
+            .sidebar,
+            .no-print,
+            header .actions {
+                display: none !important
+            }
+
+            .main {
+                margin: 0;
+                width: 100%
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo">S<span>ettleWise</span></div>
+        <div class="nav">
+            <button class="active" onclick="showPage('dashboard',this)">▦ Dashboard</button>
+            <button onclick="showPage('payments',this)">↔ Payments</button>
+            <button onclick="showPage('reconcile',this)">✓ Reconciliation</button>
+            <button onclick="showPage('analytics',this)">▥ Analytics</button>
+            <button onclick="showPage('activity',this)">◷ Activity Log</button>
+            <button onclick="toggleTheme()">◐ Dark Mode</button>
+        </div>
+    </div>
+
+    <main class="main">
+        <header>
+            <div>
+                <h1 id="pageTitle">Payment Dashboard</h1>
+                <div class="sub">Smart UPI tracking and recovery management</div>
+            </div>
+            <div class="actions">
+                <select id="language" onchange="changeLanguage()" style="width:115px">
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="hinglish">Hinglish</option>
+                </select>
+                <button class="btn secondary" onclick="exportCSV()">Export CSV</button>
+                <button class="btn" onclick="openModal()">+ Add Payment</button>
+            </div>
+        </header>
+
+        <section id="dashboard">
+            <div class="stats">
+                <div class="card">
+                    <div class="stat-label">Total Transactions</div>
+                    <div class="stat-value" id="totalCount">0</div>
+                </div>
+                <div class="card">
+                    <div class="stat-label">Received Amount</div>
+                    <div class="stat-value green" id="receivedAmount">₹0</div>
+                </div>
+                <div class="card">
+                    <div class="stat-label">Pending Payments</div>
+                    <div class="stat-value yellow" id="pendingCount">0</div>
+                </div>
+                <div class="card">
+                    <div class="stat-label">Failed Payments</div>
+                    <div class="stat-value red" id="failedCount">0</div>
+                </div>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h3>Recent Transactions</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Passenger</th>
+                                    <th>Amount</th>
+                                    <th>UTR</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentRows"></tbody>
+                        </table>
+                    </div>
+                    <p id="recentEmpty" class="sub">No transactions yet.</p>
+                </div>
+                <div class="card">
+                    <h3>Payment Summary</h3>
+                    <p class="sub">Successful transactions</p>
+                    <h2 id="successPercent">0%</h2>
+                    <div style="height:9px;background:var(--border);border-radius:10px">
+                        <div id="successBar" style="height:9px;width:0;background:var(--green);border-radius:10px">
+                        </div>
+                    </div>
+                    <p class="sub" id="summaryText">Add your first payment to begin.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="payments" hidden>
+            <div class="card">
+                <h2>All Payment Records</h2>
+                <div class="toolbar">
+                    <input id="search" placeholder="Search passenger, UTR or UPI" oninput="render()">
+                    <select id="filter" onchange="render()">
+                        <option value="">All statuses</option>
+                        <option>Pending</option>
+                        <option>Success</option>
+                        <option>Failed</option>
+                        <option>Unknown</option>
+                    </select>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Passenger</th>
+                                <th>Merchant</th>
+                                <th>Profession</th>
+                                <th>Amount</th>
+                                <th>UTR</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allRows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="reconcile" hidden>
+            <div class="card">
+                <h2>Bank Statement Reconciliation</h2>
+                <p class="sub">Upload a bank CSV to compare transaction references and amounts.</p>
+                <input type="file" id="csvFile" accept=".csv">
+                <div class="actions" style="margin-top:12px">
+                    <button class="btn" onclick="reconcileCSV()">Compare Transactions</button>
+                </div>
+                <div id="reconcileResults"></div>
+                <div class="notice">
+                    CSV comparison is a matching aid, not independent bank verification.
+                    Confirm the transaction in your bank or payment provider dashboard.
+                </div>
+            </div>
+        </section>
+
+        <section id="analytics" hidden>
+            <div class="card">
+                <h2>Payment Analytics</h2>
+                <div id="analyticsContent"></div>
+            </div>
+        </section>
+
+        <section id="activity" hidden>
+            <div class="card">
+                <h2>Activity Log</h2>
+                <div id="activityContent"></div>
+            </div>
+        </section>
+
+        <div class="notice">
+            <b>Payment safety:</b> Never request a second payment while the first
+            transaction is pending or the passenger says they were debited.
+            Ask them to check their UPI app and bank statement. If the payment
+            is confirmed failed without debit, they can make a fresh payment.
+        </div>
+
+        <div style="text-align:center" class="sub">SettleWise © 2026 · Payment tracking demo</div>
+    </main>
+    </div>
+
+    <div class="modal-bg" id="paymentModal">
+        <div class="modal">
+            <h2>Add New Payment</h2>
+            <form id="paymentForm">
+                <div class="form-grid">
+                    <div class="field">
+                        <label>Merchant / Business Name</label>
+                        <input id="merchant" required placeholder="Your business name">
+                    </div>
+                    <div class="field">
+                        <label>Profession</label>
+                        <select id="profession">
+                            <option>Auto Driver</option>
+                            <option>Taxi Driver</option>
+                            <option>Bus Conductor</option>
+                            <option>Vendor</option>
+                            <option>Delivery Partner</option>
+                            <option>Shopkeeper</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
